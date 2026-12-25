@@ -112,7 +112,7 @@ The device pairs with the private chat that wrote to the bot last. Do not share 
 | Screen stays white or shows a distorted image | Switch the display driver in `User_Setup.h` |
 | Colors are inverted (white background) | Change `INVERT_DISPLAY` at the top of `TimeClock.ino` |
 | Touch position is off | Adjust the `TOUCH_LEFT`, `TOUCH_RIGHT`, `TOUCH_TOP` and `TOUCH_BOTTOM` values at the top of `TimeClock.ino` |
-| `Checked out, but SD card error` | Check that the card is inserted, 32 GB or smaller and formatted as FAT32 |
+| `Clocked out, but SD card error` | Check that the card is inserted, 32 GB or smaller and formatted as FAT32 |
 | `Telegram: config.txt is empty` | Check the file name, its location on the card, `WIFI_NAME` and `BOT_TOKEN` |
 | `Telegram: no Wi-Fi` | Check the name, the password and the 2.4 GHz setting |
 | `Telegram: wrong token` | Copy the complete token from BotFather again |

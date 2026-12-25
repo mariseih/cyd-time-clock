@@ -45,7 +45,7 @@ constexpr uint16_t COLOR_MUTED = RGB(160, 172, 184);  // less important text
 constexpr uint16_t COLOR_GREEN = RGB(27, 125, 87);    // check-in, save, switched on
 constexpr uint16_t COLOR_RED = RGB(188, 60, 54);      // check-out, reset, errors
 constexpr uint16_t COLOR_DOT_ON = RGB(64, 200, 140);  // status dot while clocked in
-constexpr uint16_t COLOR_SWITCH_OFF = RGB(84, 96, 110);
+constexpr uint16_t COLOR_SWITCH_OFF = RGB(84, 96, 110);  // also the line in the card
 
 // Touch calibration: raw values at the screen edges
 constexpr int TOUCH_LEFT = 200;
@@ -74,6 +74,7 @@ constexpr int TOUCH_SAMPLES = 4;
 // Screen layout
 constexpr int SCREEN_WIDTH = 320;
 constexpr int SCREEN_HEIGHT = 240;
+constexpr int HEADER_HEIGHT = 32;
 constexpr int CLOCK_WIDTH = 240;
 constexpr int CLOCK_HEIGHT = 48;
 constexpr int CLOCK_Y = 44;
@@ -98,7 +99,7 @@ constexpr unsigned long WIFI_RETRY_MS = 20000;
 constexpr unsigned long REQUEST_RETRY_MS = 15000;
 constexpr unsigned long RESPONSE_TIMEOUT_MS = 15000;
 constexpr unsigned long PAIRING_POLL_MS = 3000;
-constexpr unsigned long TOKEN_CHECK_MS = 6UL * 60 * 60 * 1000;
+constexpr unsigned long TOKEN_CHECK_MS = 60UL * 60 * 1000;  // also corrects the clock
 
 // Durations in seconds
 constexpr long MINUTE_S = 60;
@@ -115,6 +116,7 @@ const char *const TELEGRAM_HOST = "api.telegram.org";
 const char *const FORM_TYPE = "application/x-www-form-urlencoded";
 constexpr int OUTBOX_SIZE = 10;
 constexpr size_t MAX_RESPONSE_LENGTH = 4000;
+constexpr size_t CHUNK_SIZE = 1024;
 extern const char TELEGRAM_CERTIFICATES[];  // defined at the end of this file
 
 // ==================== Types ====================
@@ -402,7 +404,7 @@ bool appendCsvLine(const String &line) {
     file.println("Date;Check-in;Check-out;Working time;" + String(BREAK_MINUTES) +
                  " min break deducted;Total working time");
   }
-  bool written = file.println(line) > 0;
+  bool written = file.println(line) == line.length() + 2;  // println adds two characters
   file.close();
   return written;
 }
@@ -417,25 +419,26 @@ bool logCsvLine(const String &line) {
   return logged;
 }
 
-// Loads the CSV file into memory, returns nullptr on failure
-// The caller has to free the memory
-uint8_t *loadCsv(size_t &size) {
-  uint8_t *data = nullptr;
-  size = 0;
+// Returns the size of the CSV file, or 0 if it cannot be read
+size_t csvSize() {
   xSemaphoreTake(sdLock, portMAX_DELAY);
   File file = SD.open(CSV_FILE);
-  if (file) {
-    size_t fileSize = file.size();
-    if (fileSize > 0) data = (uint8_t *)malloc(fileSize);
-    if (data) size = file.read(data, fileSize);
-    file.close();
-  }
+  size_t size = file ? file.size() : 0;
+  file.close();
   xSemaphoreGive(sdLock);
-  if (data && size == 0) {
-    free(data);
-    data = nullptr;
-  }
-  return data;
+  return size;
+}
+
+// Reads a part of the CSV file and returns the number of bytes read
+// The card is only locked for a moment, so sending never blocks a check-out
+size_t readCsv(size_t position, uint8_t *buffer, size_t size) {
+  size_t length = 0;
+  xSemaphoreTake(sdLock, portMAX_DELAY);
+  File file = SD.open(CSV_FILE);
+  if (file && file.seek(position)) length = file.read(buffer, size);
+  file.close();
+  xSemaphoreGive(sdLock);
+  return length <= size ? length : 0;
 }
 
 // Creates an empty config file to fill in
@@ -519,29 +522,36 @@ int readResponse(NetworkClientSecure &client, String &body) {
   return status;
 }
 
-// Sends a POST request to the bot API, the request body is prefix + data + suffix
-// Returns the HTTP status, or 0 if the server could not be reached
+// Sends the first bytes of the CSV file in small parts, so its size is not limited by the memory
+bool sendCsvContent(NetworkClientSecure &client, size_t size) {
+  static uint8_t buffer[CHUNK_SIZE];
+  size_t position = 0;
+  while (position < size) {
+    size_t remaining = size - position;
+    size_t length = readCsv(position, buffer, remaining < CHUNK_SIZE ? remaining : CHUNK_SIZE);
+    if (length == 0 || client.write(buffer, length) != length) return false;
+    position += length;
+  }
+  return true;
+}
+
+// Sends a POST request to the bot API, the request body is prefix + CSV file + suffix
+// Returns the HTTP status, or 0 if the request failed
 int telegramRequest(const char *method, const String &contentType, const String &prefix,
-                    const uint8_t *data, size_t size, const String &suffix, String &response) {
-  constexpr size_t CHUNK_SIZE = 1024;
+                    size_t fileSize, const String &suffix, String &response) {
   NetworkClientSecure client;
   client.setCACert(TELEGRAM_CERTIFICATES);
   client.setHandshakeTimeout(15);
   if (!client.connect(TELEGRAM_HOST, 443)) return 0;
 
-  unsigned contentLength = prefix.length() + size + suffix.length();
+  unsigned contentLength = prefix.length() + fileSize + suffix.length();
   client.print("POST /bot" + botToken + "/" + method + " HTTP/1.1\r\n" +
                "Host: " + TELEGRAM_HOST + "\r\n" +
                "Connection: close\r\n" +
                "Content-Type: " + contentType + "\r\n" +
                "Content-Length: " + String(contentLength) + "\r\n\r\n");
   client.print(prefix);
-  for (size_t position = 0; position < size;) {
-    size_t remaining = size - position;
-    size_t sent = client.write(data + position, remaining < CHUNK_SIZE ? remaining : CHUNK_SIZE);
-    if (sent == 0) return 0;
-    position += sent;
-  }
+  if (!sendCsvContent(client, fileSize)) return 0;
   client.print(suffix);
 
   int status = readResponse(client, response);
@@ -551,7 +561,7 @@ int telegramRequest(const char *method, const String &contentType, const String 
 
 // Sends a POST request with form fields
 int telegramFormRequest(const char *method, const String &fields, String &response) {
-  return telegramRequest(method, FORM_TYPE, fields, nullptr, 0, "", response);
+  return telegramRequest(method, FORM_TYPE, fields, 0, "", response);
 }
 
 // Encodes text for use in a form field
@@ -578,9 +588,8 @@ int sendText(const String &text) {
 
 // Sends the CSV file with a caption, or only the text if there is no file
 int sendCsv(const String &caption) {
-  size_t size;
-  uint8_t *data = loadCsv(size);
-  if (!data) return sendText(caption);
+  size_t size = csvSize();
+  if (size == 0) return sendText(caption);
 
   const String boundary = "----timeclock7d2f41";
   const String partStart = "--" + boundary + "\r\nContent-Disposition: form-data; name=";
@@ -590,10 +599,8 @@ int sendCsv(const String &caption) {
                   "Content-Type: text/csv\r\n\r\n";
   String suffix = "\r\n--" + boundary + "--\r\n";
   String response;
-  int status = telegramRequest("sendDocument", "multipart/form-data; boundary=" + boundary,
-                               prefix, data, size, suffix, response);
-  free(data);
-  return status;
+  return telegramRequest("sendDocument", "multipart/form-data; boundary=" + boundary,
+                         prefix, size, suffix, response);
 }
 
 // Finds the private chat that wrote to the bot last
@@ -686,6 +693,8 @@ bool sendNextMessage() {
     hasPendingMessage = false;
     return true;
   }
+  // The token may have been revoked: check it again, so the settings show the reason
+  if (status == 401 || status == 404) tokenVerified = false;
   // Rejected for good, for example because the bot was blocked: do not try again
   if (status == 400 || status == 403) hasPendingMessage = false;
   netStatus = NET_ERROR;
@@ -848,8 +857,8 @@ void drawClock(const String &text) {
 
 // Draws the date in the top left corner
 void drawDate(const String &text) {
-  tft.fillRect(0, 8, 200, 32, COLOR_BACKGROUND);
-  drawText(text, MARGIN + 4, 23, &FreeSans9pt7b, ML_DATUM, COLOR_MUTED);
+  tft.fillRect(0, MARGIN, 200, HEADER_HEIGHT, COLOR_BACKGROUND);
+  drawText(text, MARGIN + 4, MARGIN + HEADER_HEIGHT / 2 - 1, &FreeSans9pt7b, ML_DATUM, COLOR_MUTED);
 }
 
 // Draws a notice in place of the card content
@@ -920,8 +929,8 @@ void openHomeScreen() {
   clearScreen();
   lastClockText = lastDateText = lastCardText = "";
   lastClockedIn = clockedIn;
-  addButton(216, 8, 96, 32, "Settings", ACTION_SETTINGS);
-  addButton(8, 166, 148, 66, "Check-In", ACTION_CHECK_IN);
+  addButton(216, MARGIN, 96, HEADER_HEIGHT, "Settings", ACTION_SETTINGS);
+  addButton(MARGIN, 166, 148, 66, "Check-In", ACTION_CHECK_IN);
   addButton(164, 166, 148, 66, "Check-Out", ACTION_CHECK_OUT);
   updateHomeScreen();
 }
@@ -1020,16 +1029,16 @@ void openSettings() {
   }
 
   lastTelegramText = telegramText();
-  addButton(8, 115, 304, 34, breakText(), ACTION_TOGGLE_BREAK);
-  addButton(8, 154, 304, 34, lastTelegramText, ACTION_TOGGLE_TELEGRAM);
+  addButton(MARGIN, 115, CARD_WIDTH, 34, breakText(), ACTION_TOGGLE_BREAK);
+  addButton(MARGIN, 154, CARD_WIDTH, 34, lastTelegramText, ACTION_TOGGLE_TELEGRAM);
 
   // Without a valid time there is nothing to go back to or to reset
   if (timeIsSet) {
-    addButton(8, 193, 116, 40, "Reset today", ACTION_RESET);
+    addButton(MARGIN, 193, 116, 40, "Reset today", ACTION_RESET);
     addButton(130, 193, 88, 40, "Cancel", ACTION_CANCEL);
     addButton(224, 193, 88, 40, "Save", ACTION_SAVE);
   } else {
-    addButton(8, 193, 304, 40, "Save", ACTION_SAVE);
+    addButton(MARGIN, 193, CARD_WIDTH, 40, "Save", ACTION_SAVE);
   }
 }
 
@@ -1128,7 +1137,7 @@ void checkOut() {
   if (booking.deduction > 0) text += " (" + String(BREAK_MINUTES) + " min break deducted)";
   queueMessage(text, booking.logged);
   if (booking.logged) showNotice("Clocked out, see you soon!", COLOR_GREEN);
-  else showNotice("Checked out, but SD card error", COLOR_RED);
+  else showNotice("Clocked out, but SD card error", COLOR_RED);
 }
 
 // Sets the daily total to zero and marks the reset in the CSV file
