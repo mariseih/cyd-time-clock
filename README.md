@@ -76,6 +76,8 @@ The break is deducted as soon as the daily total exceeds 60 minutes. The break c
 
 **Access data:** `config.txt` is stored unencrypted on the microSD card. Never publish it. It is already listed in `.gitignore`.
 
+**Disclaimer:** This is a non-commercial hobby project. It is provided as is, without any warranty, and has not been professionally tested or certified. You build and use it at your own risk. Check the recorded times before you rely on them. To the extent permitted by law, no liability is accepted for any damage, injury or loss of data.
+
 ## Credits
 
 - [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) by Bodmer, display library
