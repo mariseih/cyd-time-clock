@@ -1,6 +1,7 @@
 # CYD Time Clock
 
 A small touchscreen time clock for the "Cheap Yellow Display" (ESP32-2432S028R).
+
 Tap to check in, tap to check out. Working times are stored on a microSD card and can be sent to you by a Telegram bot.
 
 | Home screen | Button pressed | Settings |
@@ -30,7 +31,7 @@ See [INSTALLATION.md](INSTALLATION.md). It also explains how to create the Teleg
 
 ## CSV format
 
-Working times are saved to `working_times.csv` (semicolon separated):
+Working times are saved to `working_times.csv`, separated by semicolons. Example:
 
 | Date | Check-in | Check-out | Working time | 60 min break deducted | Total working time |
 |---|---|---|---|---|---|
@@ -54,7 +55,7 @@ The break is deducted as soon as the daily total exceeds 60 minutes. The break c
 
 | Path | Content |
 |---|---|
-| `TimeClock/` | Arduino sketch |
+| `TimeClock/` | Arduino program |
 | `tft_espi/` | Display configuration for the TFT_eSPI library |
 | `config.example.txt` | Template for the access data on the microSD card |
 | `docs/` | Images |
@@ -63,7 +64,7 @@ The break is deducted as soon as the daily total exceeds 60 minutes. The break c
 
 **microSD card:** The card must be 32 GB or smaller and formatted as FAT32. See [INSTALLATION.md](INSTALLATION.md#microsd-card) for details.
 
-**Time zone:** The automatic time is fixed to Central European Time, including daylight saving time. For other time zones, change `utcToLocal()` in the sketch.
+**Time zone:** The automatic time is fixed to Central European Time, including daylight saving time. For other time zones, change `utcToLocal()` in [`TimeClock.ino`](TimeClock/TimeClock.ino).
 
 **Power loss:** The board has no battery-backed clock. After a power loss it needs Wi-Fi or manual input to get the time.
 
@@ -82,4 +83,4 @@ The break is deducted as soon as the daily total exceeds 60 minutes. The break c
 
 ---
 
-<p align="center"><em>This project was designed with the help of Claude (Anthropic), based on my own sketch and measurements.</em></p>
+<p align="center"><em>This project was designed with the help of Claude (Anthropic).</em></p>
