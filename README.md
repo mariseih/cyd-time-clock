@@ -63,6 +63,11 @@ Working times are saved to `working_times.csv` (semicolon separated):
 - The day starts at midnight. After a shift past midnight, "Total working time" only contains the hours since midnight
 - `config.txt` is stored unencrypted on the microSD card. Never publish it, it is already listed in `.gitignore`
 
+## Credits
+
+- [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) by Bodmer, display library
+- [Arduino core for the ESP32](https://github.com/espressif/arduino-esp32) by Espressif Systems
+
 ## License
 
 [MIT](LICENSE), Copyright (c) 2026 [mariseih](https://github.com/mariseih)
