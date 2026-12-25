@@ -2,34 +2,49 @@
 
 A small touchscreen time clock for the "Cheap Yellow Display" (ESP32-2432S028R).
 
-Tap to check in, tap to check out. Working times are stored on a microSD card and can be sent to you by a Telegram bot.
+Tap to check in, tap to check out. Working times are stored on a microSD card and can be sent to you by a Telegram bot. A matching 3D-printed desk stand is available in the [Frog Desk Buddy](https://github.com/mariseih/frog-desk-buddy) repository.
 
-| Home screen | Button pressed | Settings |
+| Home | Check-in | Settings |
 |---|---|---|
-| ![Home screen](docs/home.png) | ![Check-in button pressed](docs/check-in.png) | ![Settings screen](docs/settings.png) |
+| ![Home screen](docs/clock_home.png) | ![Check-in button pressed](docs/clock_check_in.png) | ![Settings screen](docs/clock_settings.png) |
 
 *Simulated screenshots, created with AI*
 
 ## Features
 
-- Check-in and check-out on the touchscreen, with the next useful button in color
-- Daily total with automatic 1 hour lunch break, deducted once per day, can be switched off
-- One CSV line per check-out on the microSD card
-- Telegram message for every check-in and check-out, with the CSV file at check-out
-- Automatic time via Wi-Fi, or manual time without Wi-Fi
-- Offline use, with up to 10 waiting messages while the device has power
-- Running check-in and settings kept after a power loss
-- "Reset today" button with confirmation and a mark in the CSV file
+- Check-in and check-out by touch
+- Daily total with automatic 1 hour lunch break
+- CSV file on the microSD card
+- Telegram message at check-in and check-out, with the CSV file at check-out
+- Automatic time via Wi-Fi
+- Offline use without Wi-Fi and Telegram
+
+The next useful button is always shown in color. The lunch break is deducted once per day and can be switched off in the settings.
+
+If the connection is lost, up to 10 messages wait until it is back, as long as the device has power. A running check-in and the settings survive a power loss.
+
+"Reset today" sets the daily total to zero. It asks for confirmation and leaves a mark in the CSV file.
+
+## Parts
+
+| Part | Quantity | Details |
+|---|---|---|
+| Display | 1 | ESP32-2432S028R, 2.8 inch, resistive touch |
+| microSD card | 1 | 32 GB or smaller, FAT32, see [formatting](INSTALLATION.md#microsd-card) |
+| USB cable | 1 | Data cable, not charge-only |
+| Desk stand | 1 | Optional, [Frog Desk Buddy](https://github.com/mariseih/frog-desk-buddy) for the USB-C version |
 
 ## Installation
 
-See [INSTALLATION.md](INSTALLATION.md). It also explains how to create the Telegram bot.
+Follow the steps in [INSTALLATION.md](INSTALLATION.md). The guide covers the Arduino IDE, the display, the Telegram bot and troubleshooting.
 
-## 3D print
+| File | Purpose |
+|---|---|
+| [TimeClock.ino](TimeClock/TimeClock.ino) | Arduino program |
+| [User_Setup.h](tft_espi/User_Setup.h) | Display configuration for the TFT_eSPI library |
+| [config.example.txt](config.example.txt) | Template for the Wi-Fi and Telegram access data |
 
-[Frog Desk Buddy](https://github.com/mariseih/frog-desk-buddy) is a 3D-printed, frog-shaped desk stand made for this time clock. It fits the ESP32-2432S028R with USB-C. The files and print settings are in that repository, which has its own license (CC BY-NC 4.0).
-
-## CSV format
+## CSV file
 
 Working times are saved to `working_times.csv`, separated by semicolons. Example:
 
@@ -51,18 +66,7 @@ The break is deducted as soon as the daily total exceeds 60 minutes. The break c
 
 **RESET** marks when "Reset today" was used, with the time in the next column. Earlier lines are kept, and the daily total starts at zero again.
 
-## Folder structure
-
-| Path | Content |
-|---|---|
-| `TimeClock/` | Arduino program |
-| `tft_espi/` | Display configuration for the TFT_eSPI library |
-| `config.example.txt` | Template for the access data on the microSD card |
-| `docs/` | Images |
-
 ## Good to know
-
-**microSD card:** The card must be 32 GB or smaller and formatted as FAT32. See [INSTALLATION.md](INSTALLATION.md#microsd-card) for details.
 
 **Time zone:** The automatic time is fixed to Central European Time, including daylight saving time. For other time zones, change `utcToLocal()` in [`TimeClock.ino`](TimeClock/TimeClock.ino).
 
@@ -79,7 +83,7 @@ The break is deducted as soon as the daily total exceeds 60 minutes. The break c
 
 ## License
 
-[MIT](LICENSE), Copyright (c) 2026 [mariseih](https://github.com/mariseih)
+[MIT](LICENSE), Copyright (c) 2026 [mariseih](https://github.com/mariseih). You may use, change and share the code, also commercially, as long as the copyright and license notice is kept. The Frog Desk Buddy has its own license (CC BY-NC 4.0).
 
 ---
 

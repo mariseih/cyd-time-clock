@@ -1,5 +1,7 @@
 # Installation
 
+This guide sets up the [CYD Time Clock](README.md) step by step.
+
 ## What you need
 
 | Item | Details |
