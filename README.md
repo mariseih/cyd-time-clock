@@ -79,6 +79,7 @@ The break is deducted as soon as the daily total exceeds 60 minutes. The break c
 ## Credits
 
 - [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) by Bodmer, display library
+- [GNU FreeFont](https://www.gnu.org/software/freefont/) (FreeSans), display font, included in TFT_eSPI
 - [Arduino core for the ESP32](https://github.com/espressif/arduino-esp32) by Espressif Systems
 
 ## License
