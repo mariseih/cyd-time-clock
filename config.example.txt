@@ -1,0 +1,4 @@
+WIFI_NAME=YourWiFiName
+WIFI_PASSWORD=YourWiFiPassword
+BOT_TOKEN=1234567890:ReplaceWithYourBotToken
+CHAT_ID=

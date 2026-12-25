@@ -1,0 +1,68 @@
+# CYD Time Clock
+
+A small touchscreen time clock for the "Cheap Yellow Display" (ESP32-2432S028R).
+Tap to check in, tap to check out. Working times are stored on a microSD card and can be sent to you by a Telegram bot.
+
+| Home screen | Button pressed | Settings |
+|---|---|---|
+| ![Home screen](docs/home.png) | ![Check-in button pressed](docs/check-in.png) | ![Settings screen](docs/settings.png) |
+
+*Simulated screenshots*
+
+## Features
+
+- Check-in and check-out on the touchscreen, the next useful button is highlighted in color
+- Daily total with an automatic 1 hour lunch break, deducted once per day (can be switched off)
+- One CSV line per check-out on the microSD card
+- Telegram message for every check-in and check-out, with the CSV file attached at check-out
+- Time is set automatically via Wi-Fi, or by hand without Wi-Fi
+- Works offline: up to 10 messages wait until the connection is back, as long as the device has power
+- A running check-in and the settings survive a power loss
+- "Reset today" button with confirmation, the reset is marked in the CSV file
+
+## Installation
+
+See [INSTALLATION.md](INSTALLATION.md). It also explains how to create the Telegram bot.
+
+## 3D print
+
+The model for the printed parts is available on MakerWorld (Bambu Lab): [Open the 3D model](PASTE_MAKERWORLD_LINK_HERE)
+
+The model is not part of this repository, the license stated on MakerWorld applies.
+
+## CSV format
+
+Working times are saved to `working_times.csv` (semicolon separated):
+
+| Date | Check-in | Check-out | Working time | 60 min break deducted | Total working time |
+|---|---|---|---|---|---|
+| 04.01.2027 | 08:00 | 10:00 | 02:00 | yes | 01:00 |
+| 04.01.2027 | 10:20 | 17:00 | 06:40 | already | 07:40 |
+| 04.01.2027 | RESET | 17:05 | | | 00:00 |
+
+- **Working time** is the time between check-in and check-out, without break deduction
+- **Total working time** is the total of the day so far, after break deduction
+- **yes** means the break was deducted in this line, **already** that it was deducted earlier that day, **no** that nothing was deducted so far
+- **RESET** marks when "Reset today" was used, the time is in the next column. Earlier lines are kept, and the daily total starts at zero again
+- The break is deducted as soon as the daily total exceeds 60 minutes
+
+## Folder structure
+
+| Path | Content |
+|---|---|
+| `TimeClock/` | Arduino sketch |
+| `tft_espi/` | Display configuration for the TFT_eSPI library |
+| `config.example.txt` | Template for the access data on the microSD card |
+| `docs/` | Images |
+
+## Good to know
+
+- The microSD card must be **32 GB or smaller** and formatted as **FAT32**, see [INSTALLATION.md](INSTALLATION.md#microsd-card)
+- The automatic time is fixed to Central European Time, including daylight saving time. For other time zones, change `utcToLocal()` in the sketch
+- The board has no battery-backed clock. After a power loss it needs Wi-Fi or manual input to get the time
+- The day starts at midnight. After a shift past midnight, "Total working time" only contains the hours since midnight
+- `config.txt` is stored unencrypted on the microSD card. Never publish it, it is already listed in `.gitignore`
+
+## License
+
+[MIT](LICENSE), Copyright (c) 2026 [mariseih](https://github.com/mariseih)

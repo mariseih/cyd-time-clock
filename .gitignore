@@ -1,0 +1,9 @@
+# Personal access data, never publish this file
+config.txt
+
+# Recorded working times
+*.csv
+
+# macOS and build files
+.DS_Store
+build/
