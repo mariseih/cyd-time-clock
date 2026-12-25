@@ -8,7 +8,7 @@ Tap to check in, tap to check out. Working times are stored on a microSD card an
 |---|---|---|
 | ![Home screen](docs/clock_home.png) | ![Check-in button pressed](docs/clock_check_in.png) | ![Settings screen](docs/clock_settings.png) |
 
-*Simulated screenshots, created with AI*
+*Simulated screenshots, created with AI. The actual result may differ.*
 
 ## Features
 
