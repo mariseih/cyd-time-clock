@@ -11,14 +11,14 @@ Tap to check in, tap to check out. Working times are stored on a microSD card an
 
 ## Features
 
-- Check-in and check-out on the touchscreen, the next useful button is highlighted in color
-- Daily total with an automatic 1 hour lunch break, deducted once per day (can be switched off)
+- Check-in and check-out on the touchscreen, with the next useful button in color
+- Daily total with automatic 1 hour lunch break, deducted once per day, can be switched off
 - One CSV line per check-out on the microSD card
-- Telegram message for every check-in and check-out, with the CSV file attached at check-out
-- Time is set automatically via Wi-Fi, or by hand without Wi-Fi
-- Works offline: up to 10 messages wait until the connection is back, as long as the device has power
-- A running check-in and the settings survive a power loss
-- "Reset today" button with confirmation, the reset is marked in the CSV file
+- Telegram message for every check-in and check-out, with the CSV file at check-out
+- Automatic time via Wi-Fi, or manual time without Wi-Fi
+- Offline use, with up to 10 waiting messages while the device has power
+- Running check-in and settings kept after a power loss
+- "Reset today" button with confirmation and a mark in the CSV file
 
 ## Installation
 
@@ -38,11 +38,17 @@ Working times are saved to `working_times.csv` (semicolon separated):
 | 04.01.2027 | 10:20 | 17:00 | 06:40 | already | 07:40 |
 | 04.01.2027 | RESET | 17:05 | | | 00:00 |
 
-- **Working time** is the time between check-in and check-out, without break deduction
-- **Total working time** is the total of the day so far, after break deduction
-- **yes** means the break was deducted in this line, **already** that it was deducted earlier that day, **no** that nothing was deducted so far
-- **RESET** marks when "Reset today" was used, the time is in the next column. Earlier lines are kept, and the daily total starts at zero again
-- The break is deducted as soon as the daily total exceeds 60 minutes
+**Working time** is the time between check-in and check-out, without break deduction. **Total working time** is the total of the day so far, after break deduction.
+
+The break is deducted as soon as the daily total exceeds 60 minutes. The break column shows what happened:
+
+| Value | Meaning |
+|---|---|
+| `yes` | Break deducted in this line |
+| `already` | Break deducted earlier that day |
+| `no` | Nothing deducted so far |
+
+**RESET** marks when "Reset today" was used, with the time in the next column. Earlier lines are kept, and the daily total starts at zero again.
 
 ## Folder structure
 
@@ -55,15 +61,17 @@ Working times are saved to `working_times.csv` (semicolon separated):
 
 ## Good to know
 
-- The microSD card must be **32 GB or smaller** and formatted as **FAT32**, see [INSTALLATION.md](INSTALLATION.md#microsd-card)
-- The automatic time is fixed to Central European Time, including daylight saving time. For other time zones, change `utcToLocal()` in the sketch
-- The board has no battery-backed clock. After a power loss it needs Wi-Fi or manual input to get the time
-- The day starts at midnight. After a shift past midnight, "Total working time" only contains the hours since midnight
-- `config.txt` is stored unencrypted on the microSD card. Never publish it, it is already listed in `.gitignore`
+**microSD card:** The card must be 32 GB or smaller and formatted as FAT32. See [INSTALLATION.md](INSTALLATION.md#microsd-card) for details.
+
+**Time zone:** The automatic time is fixed to Central European Time, including daylight saving time. For other time zones, change `utcToLocal()` in the sketch.
+
+**Power loss:** The board has no battery-backed clock. After a power loss it needs Wi-Fi or manual input to get the time.
+
+**Night shifts:** The day starts at midnight. After a shift past midnight, "Total working time" only contains the hours since midnight.
+
+**Access data:** `config.txt` is stored unencrypted on the microSD card. Never publish it. It is already listed in `.gitignore`.
 
 ## Credits
-
-This project was designed with the help of Claude (Anthropic), based on my own sketch and measurements.
 
 - [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) by Bodmer, display library
 - [Arduino core for the ESP32](https://github.com/espressif/arduino-esp32) by Espressif Systems
@@ -71,3 +79,7 @@ This project was designed with the help of Claude (Anthropic), based on my own s
 ## License
 
 [MIT](LICENSE), Copyright (c) 2026 [mariseih](https://github.com/mariseih)
+
+---
+
+<p align="center"><em>This project was designed with the help of Claude (Anthropic), based on my own sketch and measurements.</em></p>
