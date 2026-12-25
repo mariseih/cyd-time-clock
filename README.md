@@ -24,11 +24,25 @@ Tap to check in, tap to check out. Working times are stored on a microSD card an
 
 See [INSTALLATION.md](INSTALLATION.md). It also explains how to create the Telegram bot.
 
-## 3D print
+## 3D print: Frog Desk Buddy
 
-The model for the printed parts is available on MakerWorld (Bambu Lab): [Open the 3D model](PASTE_MAKERWORLD_LINK_HERE)
+A frog-shaped desk stand for the display (ESP32-2432S028R with USB-C). The files are in [`3d_print/`](3d_print/), as STL and as 3MF with wall and infill settings.
 
-The model is not part of this repository, the license stated on MakerWorld applies.
+| Part | Quantity | Color | Walls | Infill |
+|---|---|---|---|---|
+| Fit test, print this first | 1 | any | 2 | 15 % |
+| Body | 1 | green | 3 | 60 % |
+| Back cover | 1 | green | 4 | 40 % |
+| Eye | 2 | white | 3 | 100 % |
+| Pupil | 2 | black | 3 | 100 % |
+
+- Print in PLA with 0.2 mm layers and without supports. All parts are already in print orientation
+- The eye and pupil files already contain both pieces, so print each file once
+- You also need 4 stick-on rubber feet, 8 mm round and 2 mm high
+- Remove the microSD card before fitting the board
+- Stability was only simulated, and the snap-fit cover and the eye fit are untested. Have someone with experience check the design first
+
+The 3D-printed frog stand was designed with the help of Claude (Anthropic), based on my own sketch and measurements. It is licensed under [CC BY-NC 4.0](3d_print/LICENSE.txt), not under the MIT license of the code.
 
 ## CSV format
 
@@ -53,6 +67,7 @@ Working times are saved to `working_times.csv` (semicolon separated):
 | `TimeClock/` | Arduino sketch |
 | `tft_espi/` | Display configuration for the TFT_eSPI library |
 | `config.example.txt` | Template for the access data on the microSD card |
+| `3d_print/` | Frog stand as STL and 3MF files |
 | `docs/` | Images |
 
 ## Good to know
@@ -65,9 +80,14 @@ Working times are saved to `working_times.csv` (semicolon separated):
 
 ## Credits
 
+This project was designed with the help of Claude (Anthropic), based on my own sketch and measurements.
+
 - [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) by Bodmer, display library
 - [Arduino core for the ESP32](https://github.com/espressif/arduino-esp32) by Espressif Systems
 
 ## License
 
-[MIT](LICENSE), Copyright (c) 2026 [mariseih](https://github.com/mariseih)
+Copyright (c) 2026 [mariseih](https://github.com/mariseih)
+
+- **Code and documentation:** [MIT](LICENSE)
+- **3D model (everything in `3d_print/`):** [CC BY-NC 4.0](3d_print/LICENSE.txt). You may share and adapt it with attribution, but not use it commercially
